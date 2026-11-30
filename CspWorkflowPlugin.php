@@ -772,7 +772,12 @@ class CspWorkflowPlugin extends GenericPlugin {
                 }
             }
 
-            if (!empty($reviewerNames)) {
+            $currentUser = $request->getUser();
+            $isSubmissionAuthor = $currentUser && DAORegistry::getDAO('StageAssignmentDAO')
+                ->getBySubmissionAndRoleIds($submission->getId(), [Role::ROLE_ID_AUTHOR], null, $currentUser->getId())
+                ->next();
+
+            if (!empty($reviewerNames) && !$isSubmissionAuthor) {
                 $plain = implode('; ', array_map('strval', $reviewerNames));
                 $args[1]->addField(new FieldText('reviewersNamePublish', [
                     'label' => __('plugins.generic.cspWorkflow.reviewersNamePublish'),
